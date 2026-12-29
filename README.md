@@ -4,9 +4,10 @@
 
 One Next.js app that hosts several MCP servers, each at its own path:
 
-| Server        | Path    | What it does                                    | Auth |
-| :------------ | :------ | :---------------------------------------------- | :--- |
-| [Pare](#pare) | `/pare` | Sort a list one card at a time, inside the chat | None |
+| Server            | Path      | What it does                                    | Auth |
+| :---------------- | :-------- | :---------------------------------------------- | :--- |
+| [Pare](#pare)     | `/pare`   | Sort a list one card at a time, inside the chat | None |
+| [Decide](#decide) | `/decide` | Answer Claude's questions one at a time         | None |
 
 ## Pare
 
@@ -48,9 +49,38 @@ pnpm test:e2e   # Playwright against the harness, using the built file the way a
 pnpm smoke:pare # the tool and the resource over HTTP against a running server
 ```
 
+## Decide
+
+Decisions, one at a time, inside the chat, as an [MCP App](https://github.com/modelcontextprotocol/ext-apps). Bandwidth is limited and it is hard to see what matters in a wall of text, so each decision is bite-sized and the only thing on screen.
+
+| Tool           | Description                                                        |
+| :------------- | :----------------------------------------------------------------- |
+| `decide-ask`   | Ask for several decisions, or the same quick call over many things |
+| `decide-image` | Loads an image for the app. Hidden from the model                  |
+
+A question has options, or none for an open one. The user picks, writes their own answer, or adds context to a pick. Options can be pictures. After every answer the app quietly updates the model's context. At the end, all the answers go to the chat as one message, two seconds after the last one so a slip can be undone. Sending each answer by itself would start a reply every time, which scrolls the app away. Changing an answer later sends just the change.
+
+`1` to `9` pick an option, `←` and `→` move, and `⌘Z` goes back.
+
+The server stores nothing, so there is no login; progress is kept in the browser. A host's sandbox blocks images from the web, so `decide-image` fetches them: https only, public addresses only, and redrawn small enough for one tool result.
+
+To let questions carry a new kind of context, add a schema to `BlockSchema` in [`schema.ts`](./app/decide/_internal/schema.ts) and a case to [`Context.tsx`](./app/decide/_internal/ui/src/components/Context.tsx).
+
+#### Setup
+
+Add `<PUBLIC_BASE_URL>/decide` to the agent. No credentials, no environment variables.
+
+#### Developing the UI
+
+```bash
+pnpm decide:dev     # a stand-in chat at localhost:5174/harness.html (?src=dev for live reload)
+pnpm decide:build   # writes app/decide/_internal/ui/dist/index.html (pnpm build runs this first)
+pnpm test:e2e       # Playwright against the harness, using the built file
+```
+
 ## Architecture
 
-Each server is a route in one Next.js app on Vercel, and none of them stores anything. Pare touches no upstream and no user data, so it has no auth.
+Each server is a route in one Next.js app on Vercel, and none of them stores anything. Pare and Decide keep no user data, so they have no auth.
 
 [`lib/oauth-as/`](./lib/oauth-as/) is shared code for servers that do need auth. No server uses it today. It makes an MCP endpoint its own OAuth authorization server, which issues the tokens clients use and brokers an upstream OAuth flow or collects an API key underneath. Auth codes and tokens are self-contained [`jose`](https://github.com/panva/jose) JWTs, so it needs no database, and rotating `JWT_SIGNING_KEY` revokes them all.
 
@@ -75,10 +105,10 @@ Pushing to `main` deploys to production. Check it afterwards with `PARE_BASE_URL
 
 ```bash
 pnpm install
-pnpm dev               # localhost:3000/pare
+pnpm dev               # localhost:3000/pare and /decide
 ```
 
-`pnpm test` (vitest), `test:e2e` (Playwright, pare UI), `typecheck`, `lint` (oxlint), `format` (oxfmt), `build`
+`pnpm test` (vitest), `test:e2e` (Playwright, the pare and decide UIs), `typecheck`, `lint` (oxlint), `format` (oxfmt), `build`
 
 ## Note on OAuth phishing
 
