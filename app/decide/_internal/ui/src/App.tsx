@@ -37,7 +37,7 @@ export function App() {
         setOpened(
           parsed.success && !result.isError
             ? { id: parsed.data.session_id }
-            : { error: "Claude is fixing these questions." },
+            : { error: "These questions didn’t come through. A new set should follow." },
         );
       };
       created.onhostcontextchanged = follow;

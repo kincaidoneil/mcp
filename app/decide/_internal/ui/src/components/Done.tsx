@@ -41,7 +41,7 @@ export function Done({ session, delivery, headingRef, onUndo, onRetry, onVisit }
         <p className="why">
           {canSend
             ? "They’re saved here."
-            : "This chat can’t take messages from here, but Claude can see your answers. Tell it to continue."}
+            : "This chat can’t take messages from here, but it can see your answers. Tell it to continue."}
         </p>
       )}
       {action && !(delivery === "idle" && reviewing) && (
