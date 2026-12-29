@@ -58,7 +58,7 @@ export function registerPare(server: McpServer) {
 // A hint hosts MAY put in the system prompt. Standing policy rather than
 // documentation: the tool's own description says what it is and how to call
 // it, and has to work on its own, because plenty of hosts drop this.
-const INSTRUCTIONS =
+export const PARE_INSTRUCTIONS =
   "pare hands the user a stack of cards and lets them answer one question at a time, " +
   "instead of being asked about item after item in the chat.\n\n" +
   "Notice the shape, not the words. Any time you are about to put a list in front of someone " +
@@ -77,7 +77,7 @@ export function createPareMcpHandler() {
     (server) => {
       registerPare(server);
     },
-    { serverInfo: { name: "pare", version: "0.1.0" }, instructions: INSTRUCTIONS },
+    { serverInfo: { name: "pare", version: "0.1.0" }, instructions: PARE_INSTRUCTIONS },
     {
       streamableHttpEndpoint: "/pare",
       disableSse: true,

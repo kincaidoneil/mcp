@@ -104,7 +104,7 @@ export const AskInputBaseSchema = z.object({
     .min(2)
     .max(9)
     .optional()
-    .describe("Options every question shares, for the same quick call over many things."),
+    .describe("Options for every question that has none of its own."),
   questions: z.array(QuestionInputSchema).min(1).max(MAX_QUESTIONS),
 });
 

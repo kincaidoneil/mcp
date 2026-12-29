@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { createMcpHandler } from "mcp-handler";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { uiHtmlPath } from "./config";
@@ -45,17 +44,7 @@ export function registerDecide(server: McpServer) {
   );
 }
 
-const INSTRUCTIONS =
+export const DECIDE_INSTRUCTIONS =
   "decide shows the user one decision at a time instead of a list of questions in the chat. " +
   "Whenever you have two or more questions that are theirs to answer, use it without asking " +
   "first. For a single question, just ask in the chat.";
-
-// The Streamable HTTP MCP handler at /decide. Public: it keeps nothing about
-// anyone, so there is nobody to identify.
-export function createDecideMcpHandler() {
-  return createMcpHandler(
-    registerDecide,
-    { serverInfo: { name: "decide", version: "0.1.0" }, instructions: INSTRUCTIONS },
-    { streamableHttpEndpoint: "/decide", disableSse: true, verboseLogs: false },
-  );
-}

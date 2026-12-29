@@ -2,12 +2,14 @@
 
 > Kincaid's custom MCP servers
 
-One Next.js app that hosts several MCP servers, each at its own path:
+One Next.js app, and one connector for everything in it. Add `https://<deployment>` to the agent, and every app below comes with it:
 
-| Server            | Path      | What it does                                    | Auth |
-| :---------------- | :-------- | :---------------------------------------------- | :--- |
-| [Pare](#pare)     | `/pare`   | Sort a list one card at a time, inside the chat | None |
-| [Decide](#decide) | `/decide` | Answer Claude's questions one at a time         | None |
+| App               | What it does                                    |
+| :---------------- | :---------------------------------------------- |
+| [Decide](#decide) | Answer Claude's questions one at a time         |
+| [Pare](#pare)     | Sort a list one card at a time, inside the chat |
+
+None of them needs a login. One that does would get its own path and its own connector, so that signing in is not asked of the rest.
 
 ## Pare
 
@@ -36,7 +38,7 @@ The server holds nothing. After every decision the app updates the model's conte
 
 #### Setup
 
-Add `<PUBLIC_BASE_URL>/pare` to the agent. No credentials, no environment variables. Claude.ai, Claude Desktop, and ChatGPT render MCP Apps.
+Comes with the root connector. `<PUBLIC_BASE_URL>/pare` still serves it alone, for connectors added before there was one. No credentials, no environment variables. Claude.ai, Claude Desktop, and ChatGPT render MCP Apps.
 
 #### Developing the UI
 
@@ -53,10 +55,10 @@ pnpm smoke:pare # the tool and the resource over HTTP against a running server
 
 Decisions, one at a time, inside the chat, as an [MCP App](https://github.com/modelcontextprotocol/ext-apps). Bandwidth is limited and it is hard to see what matters in a wall of text, so each decision is bite-sized and the only thing on screen.
 
-| Tool           | Description                                                        |
-| :------------- | :----------------------------------------------------------------- |
-| `decide-ask`   | Ask for several decisions, or the same quick call over many things |
-| `decide-image` | Loads an image for the app. Hidden from the model                  |
+| Tool           | Description                                       |
+| :------------- | :------------------------------------------------ |
+| `decide-ask`   | Ask for several decisions                         |
+| `decide-image` | Loads an image for the app. Hidden from the model |
 
 A question has options, or none for an open one. The user picks, writes their own answer, or adds context to a pick. Options can be pictures. After every answer the app quietly updates the model's context. At the end, all the answers go to the chat as one message, two seconds after the last one so a slip can be undone. Sending each answer by itself would start a reply every time, which scrolls the app away. Changing an answer later sends just the change.
 
@@ -65,10 +67,6 @@ A question has options, or none for an open one. The user picks, writes their ow
 The server stores nothing, so there is no login; progress is kept in the browser. A host's sandbox blocks images from the web, so `decide-image` fetches them: https only, public addresses only, and redrawn small enough for one tool result.
 
 To let questions carry a new kind of context, add a schema to `BlockSchema` in [`schema.ts`](./app/decide/_internal/schema.ts) and a case to [`Context.tsx`](./app/decide/_internal/ui/src/components/Context.tsx).
-
-#### Setup
-
-Add `<PUBLIC_BASE_URL>/decide` to the agent. No credentials, no environment variables.
 
 #### Developing the UI
 
@@ -80,7 +78,7 @@ pnpm test:e2e       # Playwright against the harness, using the built file
 
 ## Architecture
 
-Each server is a route in one Next.js app on Vercel, and none of them stores anything. Pare and Decide keep no user data, so they have no auth.
+The root route, [`app/_internal/server.ts`](./app/_internal/server.ts), registers every app's tools on one MCP server. Nothing is stored, and Pare and Decide keep no user data, so there is no auth.
 
 [`lib/oauth-as/`](./lib/oauth-as/) is shared code for servers that do need auth. No server uses it today. It makes an MCP endpoint its own OAuth authorization server, which issues the tokens clients use and brokers an upstream OAuth flow or collects an API key underneath. Auth codes and tokens are self-contained [`jose`](https://github.com/panva/jose) JWTs, so it needs no database, and rotating `JWT_SIGNING_KEY` revokes them all.
 
@@ -97,15 +95,15 @@ Pushing to `main` deploys to production. Check it afterwards with `PARE_BASE_URL
 
 ## Adding a server
 
-1. Add `app/<name>/route.ts`, exporting `GET`, `POST` and `DELETE` from an `mcp-handler` handler with `streamableHttpEndpoint: "/<name>"`. Keep the rest in `app/<name>/_internal/`.
-2. If it needs auth, use [`lib/oauth-as/`](./lib/oauth-as/); the removed Notion server is a full example, at [`app/notion/` in an earlier commit](https://github.com/kincaidoneil/mcp-servers/tree/f350148d8e366d9cb917d0f368d63dde24adaf88/app/notion). If it needs none, copy the wiring in [`app/pare/`](./app/pare/).
-3. If it has a UI, build it to one HTML file and add that file to `outputFileTracingIncludes` in [`next.config.ts`](./next.config.ts), so Vercel ships it with the route.
+1. Keep it in `app/<name>/_internal/`, export a function that registers its tools, and call that in [`app/_internal/server.ts`](./app/_internal/server.ts). Add a line to the instructions there about when to use it.
+2. If it needs auth, give it its own route instead: `app/<name>/route.ts`, exporting `GET`, `POST` and `DELETE` from an `mcp-handler` handler with `streamableHttpEndpoint: "/<name>"`. Use [`lib/oauth-as/`](./lib/oauth-as/); the removed Notion server is a full example, at [`app/notion/` in an earlier commit](https://github.com/kincaidoneil/mcp-servers/tree/f350148d8e366d9cb917d0f368d63dde24adaf88/app/notion).
+3. If it has a UI, build it to `app/<name>/_internal/ui/dist/index.html`. [`next.config.ts`](./next.config.ts) ships that with the root route; a route of its own needs its own line there.
 
 ## Local development
 
 ```bash
 pnpm install
-pnpm dev               # localhost:3000/pare and /decide
+pnpm dev               # localhost:3000
 ```
 
 `pnpm test` (vitest), `test:e2e` (Playwright, the pare and decide UIs), `typecheck`, `lint` (oxlint), `format` (oxfmt), `build`

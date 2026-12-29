@@ -1,8 +1,8 @@
-import { createDecideMcpHandler } from "./_internal/server";
+import { createMcpServersHandler } from "./_internal/server";
 
-let cached: ReturnType<typeof createDecideMcpHandler> | null = null;
+let cached: ReturnType<typeof createMcpServersHandler> | null = null;
 function handler() {
-  if (!cached) cached = createDecideMcpHandler();
+  if (!cached) cached = createMcpServersHandler();
   return cached;
 }
 

@@ -15,8 +15,8 @@ export const APP_RESOURCE_URI = "ui://decide/app.html";
 const ASK_DESCRIPTION =
   "Ask the user to make several decisions, shown one at a time. Bandwidth is limited and it is " +
   "hard to see what matters in a wall of text, so make each decision bite-sized. Use it whenever " +
-  "you have two or more questions that are the user's to answer, or the same quick call to make " +
-  "over many things (then set options once, for the whole session).\n\n" +
+  "you have two or more questions that are the user's to answer. For the same quick call over " +
+  "many things, such as which emails to keep, use pare-start instead.\n\n" +
   "Before calling, prioritize. Work out the next action and what blocks it. Ask only what blocks " +
   "something; if a sensible default works, use it and do not ask. Put the question that unblocks " +
   "the most first. Give only the context that could change the answer.\n\n" +
