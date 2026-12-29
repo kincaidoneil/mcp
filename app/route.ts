@@ -1,8 +1,8 @@
-import { createPareMcpHandler } from "./_internal/server";
+import { createMcpServersHandler } from "./_internal/server";
 
-let cached: ReturnType<typeof createPareMcpHandler> | null = null;
+let cached: ReturnType<typeof createMcpServersHandler> | null = null;
 function handler() {
-  if (!cached) cached = createPareMcpHandler();
+  if (!cached) cached = createMcpServersHandler();
   return cached;
 }
 
