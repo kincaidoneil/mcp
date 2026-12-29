@@ -23,16 +23,20 @@ export function Card({ item, onOpenLink, children }: CardProps) {
     .filter(Boolean);
   const facts = (item.meta ?? []).slice(0, FACTS_SHOWN);
 
+  // The item is the model's, and may quote someone else's text: only a web
+  // link becomes one.
+  const url = item.url && /^https?:\/\//i.test(item.url) ? item.url : undefined;
+
   return (
     <>
       {children}
       <h2 className="pare-card__title">
-        {item.url && onOpenLink ? (
+        {url && onOpenLink ? (
           <a
-            href={item.url}
+            href={url}
             onClick={(e) => {
               e.preventDefault();
-              onOpenLink(item.url!);
+              onOpenLink(url);
             }}
           >
             {item.title}
