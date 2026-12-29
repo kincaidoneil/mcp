@@ -190,3 +190,19 @@ test("a suggestion is a color on screen and a word to a screen reader", async ({
   await expect(other).not.toHaveAccessibleName(/suggested/);
   expect(await suggested.evaluate(color)).not.toBe(await other.evaluate(color));
 });
+
+test("adding context to an answered question keeps the pick", async ({ page }) => {
+  const app = await open(page);
+  await button(app, /Sunday night/).click();
+  await button(app, "Back").click();
+  await app.getByRole("textbox").fill("aisle seat");
+  await button(app, "Answer").click();
+  await expect(page.getByTestId("context")).toContainText("Sunday night Context: aisle seat");
+
+  // Taking the pick back turns the same words into the answer.
+  await button(app, "Back").click();
+  await button(app, /Sunday night/).click();
+  await expect(button(app, /Sunday night/)).toHaveAttribute("aria-pressed", "false");
+  await button(app, "Answer").click();
+  await expect(page.getByTestId("context")).toContainText("Which flight home? aisle seat");
+});

@@ -37,7 +37,9 @@ export function QuestionCard({
   };
 
   const choose = (label: string) => {
-    if (!multiple) {
+    // Tapping the pick of an answered question takes it back, which is how to
+    // swap it for a written answer.
+    if (!multiple && !choices.includes(label)) {
       onAnswer({ choices: [label], text });
       return;
     }
@@ -99,7 +101,7 @@ export function QuestionCard({
           onChange={write}
           placeholder={placeholder}
           tall={open}
-          onSubmit={() => onAnswer({ choices: multiple ? ticked : [], text })}
+          onSubmit={() => onAnswer({ choices: ticked, text })}
           // With several picks, the one button below sends everything.
           showButton={!multiple}
         />
