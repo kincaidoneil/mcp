@@ -1,5 +1,5 @@
 // Shared pieces of the consent (authorize) pages. Each bridge renders its own
-// action area (Notion links to upstream OAuth) inside the same shell, with the
+// action area (e.g. a link to upstream OAuth) inside the same shell, with the
 // same request validation in front.
 
 import { getDomain } from "tldts";
