@@ -1,33 +1,26 @@
-# One decision at a time
+# Decide and Pare
 
-Small apps that open inside your AI chat.
-
-Your agent needs a few things from you, so it sends a wall of text with six questions in it. It's hard to see what matters. These apps put one decision on screen, with only what you need to make it.
+Two apps that let you answer your AI agent by tapping instead of typing. They open right inside the chat, in Claude, ChatGPT and others.
 
 ## Decide
 
-**For when your agent has questions for you.**
+Planning a trip, your agent needs to know six things, so it sends six questions in one long message. With Decide it shows you one at a time, with what you need to answer it and nothing else.
 
-<img src="docs/decide.png" width="640" alt="Decide asking: Which flight home? A small table compares two fares. Under it are two answers, with the suggested one in yellow, and a field for writing something else">
+<img src="docs/decide.png" width="640" alt="Decide asking: Which flight home? A small table compares two fares. Under it are two answers and a field for writing something else">
 
-- Each question brings its own context: a comparison, a quote, a photo, a link.
-- Tap an answer, write your own, or add a note to your pick.
-- Your agent's suggestion is in yellow. You still decide.
-- Your answers go back together, in one message. Change any of them later.
+Tap an answer, write your own, or add a note to your pick. When you're done, it gets all your answers in one message and carries on.
 
 ## Pare
 
-**For when you have a pile to get through.**
+You have 60 newsletters, and only you know which ones you still want. Pare deals them out like a deck of cards. Swipe right to keep one, left to unsubscribe.
 
 <img src="docs/pare.png" width="640" alt="Pare showing one newsletter on a card, with an Unsubscribe button on the left and a Stay subscribed button on the right">
 
-- Newsletters, tasks, files: anything that needs the same quick call, over and over.
-- Swipe, or use the arrow keys. Add a note when a yes or no isn't enough.
-- Stop whenever you like. Your agent gets the sorted list and does the rest.
+It works for old tasks, files, or any other pile that needs the same quick call on each thing. Stop whenever you like, and your agent takes it from there.
 
 ## Add them to your chat
 
-One address brings both. There's no account and nothing to install.
+One address gets you both. They're free, and there's no account to make.
 
 ```
 https://mcp.kincaidoneil.com
@@ -39,7 +32,7 @@ https://mcp.kincaidoneil.com
 
 **Anything else:** they work in any chat that supports [MCP Apps](https://modelcontextprotocol.io/extensions/apps/overview).
 
-Then try one of these:
+Then try one:
 
 > Help me plan a weekend in Montreal. Use Decide to ask me what you need to know.
 

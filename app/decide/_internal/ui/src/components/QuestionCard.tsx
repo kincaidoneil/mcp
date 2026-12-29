@@ -28,7 +28,7 @@ export function QuestionCard({
   headingRef,
   onAnswer,
 }: QuestionCardProps) {
-  const { options, multiple, suggest } = question;
+  const { options, multiple } = question;
   const [{ choices, text }, setDraft] = useState<Draft>(
     draft ?? { choices: given?.choices ?? [], text: given?.text ?? "" },
   );
@@ -93,7 +93,6 @@ export function QuestionCard({
                 shortcut={i + 1}
                 multiple={multiple}
                 selected={choices.includes(option.label)}
-                suggested={suggest.includes(option.label)}
                 onChoose={() => choose(option.label)}
               />
             ))}

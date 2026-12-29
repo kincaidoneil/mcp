@@ -11,7 +11,6 @@ async function open(page: Page, query = ""): Promise<FrameLocator> {
 const heading = (app: FrameLocator) => app.getByRole("heading", { level: 1 });
 const button = (app: FrameLocator, name: string | RegExp) =>
   app.getByRole("button", { name, exact: typeof name === "string" });
-const color = (el: HTMLElement) => getComputedStyle(el).backgroundColor;
 const messages = (page: Page) => page.getByTestId("message");
 
 test("a whole session arrives as one message", async ({ page }) => {
@@ -184,14 +183,6 @@ test("shows nothing but the decision", async ({ page }) => {
   const app = await open(page);
   await expect(app.getByText("Trip home")).toHaveCount(0);
   await expect(app.getByText(/ left$/)).toHaveCount(0);
-});
-
-test("a suggestion is a color on screen and a word to a screen reader", async ({ page }) => {
-  const app = await open(page);
-  const suggested = button(app, /Saturday morning.*, suggested/);
-  const other = button(app, /Sunday night/);
-  await expect(other).not.toHaveAccessibleName(/suggested/);
-  expect(await suggested.evaluate(color)).not.toBe(await other.evaluate(color));
 });
 
 test("adding context to an answered question keeps the pick", async ({ page }) => {

@@ -53,11 +53,6 @@ describe("decide-ask", () => {
   test.each([
     ["a question asked twice", [{ ask: "One?" }, { ask: "One?" }], "asked twice"],
     ["a repeated option", [{ ask: "One?", options: [options[0], options[0]] }], "repeated"],
-    [
-      "a suggestion that is no option",
-      [{ ask: "One?", options, suggest: ["Maybe"] }],
-      "not one of the options",
-    ],
     ["multiple without options", [{ ask: "One?", multiple: true }], "needs options"],
   ])("rejects %s and says why", async (_name, questions, why) => {
     const { result, text } = await ask({ title: "T", questions });

@@ -8,7 +8,6 @@ const trip: AskInput = {
     {
       ask: "Which flight home?",
       why: "Fares usually go up inside a week, so this one first.",
-      suggest: ["Saturday morning"],
       options: [
         { label: "Saturday morning", detail: "Lands 11:40. Leaves the whole weekend." },
         { label: "Sunday night", detail: "$90 cheaper, but lands after midnight." },
@@ -34,7 +33,6 @@ const trip: AskInput = {
     {
       ask: "What should I pack for you?",
       multiple: true,
-      suggest: ["Running shoes", "Laptop"],
       options: [{ label: "Running shoes" }, { label: "Laptop" }, { label: "Suit" }],
     },
     { ask: "What do you want to tell Sam?", why: "I'll send it once you approve it." },
@@ -59,7 +57,6 @@ const newsletters: AskInput = {
   questions: senders.map((ask, i) => ({
     ask,
     why: `${(i * 7) % 11} opened of the last 20.`,
-    suggest: i % 3 === 1 ? ["Unsubscribe"] : [],
   })),
 };
 

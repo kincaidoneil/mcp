@@ -71,19 +71,24 @@ export type Block = z.infer<typeof BlockSchema>;
 
 const QuestionInputSchema = z.object({
   ask: z.string().min(1).max(200).describe("One decision, short, that stands on its own."),
-  why: z.string().max(300).optional().describe("One line: what this unblocks, or why it matters."),
+  why: z
+    .string()
+    .max(300)
+    .optional()
+    .describe(
+      "One line: what this unblocks, or why it matters. If you have a strong opinion and a real " +
+        "reason, say it here.",
+    ),
   options: z
     .array(OptionSchema)
     .min(2)
     .max(9)
     .optional()
-    .describe("2 to 5 is best. Leave out to use the session's options, or for an open question."),
+    .describe(
+      "2 to 5 is best, worded evenly: do not mark one as recommended. Leave out to use the " +
+        "session's options, or for an open question.",
+    ),
   multiple: z.boolean().optional().describe("Let the user pick more than one option."),
-  suggest: z
-    .array(z.string())
-    .max(9)
-    .optional()
-    .describe("Labels of the options you would choose. The user still decides."),
   context: z
     .array(BlockSchema)
     .max(8)
@@ -124,11 +129,6 @@ export const AskInputSchema = AskInputBaseSchema.superRefine((input, ctx) => {
     const labels = (question.options ?? input.options ?? []).map((option) => option.label);
     const same = repeated(labels);
     if (same) problem(`option "${same}" is repeated`, ["questions", i, "options"]);
-    const unknown = question.suggest?.find((label) => !labels.includes(label));
-    if (unknown) problem(`"${unknown}" is not one of the options`, ["questions", i, "suggest"]);
-    if (!question.multiple && (question.suggest?.length ?? 0) > 1) {
-      problem("only one option can be picked, so suggest one", ["questions", i, "suggest"]);
-    }
     if (question.multiple && labels.length === 0) {
       problem("multiple needs options", ["questions", i, "multiple"]);
     }
@@ -151,7 +151,6 @@ const QuestionSchema = z.object({
   why: z.string(),
   options: z.array(OptionSchema),
   multiple: z.boolean(),
-  suggest: z.array(z.string()),
   context: z.array(BlockSchema),
   links: z.array(z.object({ label: z.string(), url: z.string() })),
 });
@@ -188,7 +187,6 @@ export function buildSession(input: AskInput, id: string): Session {
     why: question.why ?? "",
     options: question.options ?? input.options ?? [],
     multiple: question.multiple ?? false,
-    suggest: question.suggest ?? [],
     context: question.context ?? [],
     links: question.links ?? [],
   }));

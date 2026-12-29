@@ -7,7 +7,6 @@ interface OptionButtonProps {
   shortcut: number;
   multiple: boolean;
   selected: boolean;
-  suggested: boolean;
   onChoose: () => void;
 }
 
@@ -16,19 +15,12 @@ export function OptionButton({
   shortcut,
   multiple,
   selected,
-  suggested,
   onChoose,
 }: OptionButtonProps) {
-  // Once an option is picked, that is the only thing its color should say.
-  const look = selected
-    ? "option option--selected"
-    : suggested
-      ? "option option--suggested"
-      : "option";
   return (
     <button
       type="button"
-      className={look}
+      className={selected ? "option option--selected" : "option"}
       aria-pressed={selected}
       aria-keyshortcuts={String(shortcut)}
       onClick={onChoose}
@@ -39,8 +31,6 @@ export function OptionButton({
         <span className="option__text">
           {option.label}
           {option.detail && <small>{option.detail}</small>}
-          {/* On screen the color says it. */}
-          {suggested && <span className="unseen">, suggested</span>}
         </span>
       </span>
     </button>
