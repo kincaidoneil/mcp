@@ -8,7 +8,7 @@ import * as S from "../state";
 import { useSession } from "../useSession";
 import { Done } from "./Done";
 import { Footer } from "./Footer";
-import { QuestionCard } from "./QuestionCard";
+import { QuestionCard, type Draft } from "./QuestionCard";
 
 interface DecideProps {
   initial: Session;
@@ -21,8 +21,8 @@ export function Decide({ initial, mode, onMode, safeBottom }: DecideProps) {
   const host = useHost();
   const { session, update, delivery, send } = useSession(host, initial);
   const [direction, setDirection] = useState<"forward" | "back">("forward");
-  // What is half-written, per question, so moving around never loses words.
-  const drafts = useRef(new Map<string, string>());
+  // What is unfinished, per question, so moving around never loses anything.
+  const drafts = useRef(new Map<string, Draft>());
   const moved = useRef(false);
   const heading = useRef<HTMLHeadingElement>(null);
 
@@ -87,11 +87,12 @@ export function Decide({ initial, mode, onMode, safeBottom }: DecideProps) {
             position={`Question ${session.index + 1} of ${session.order.length}`}
             given={session.answers[question.id]}
             draft={drafts.current.get(question.id)}
-            onDraft={(text) => drafts.current.set(question.id, text)}
+            onDraft={(draft) => drafts.current.set(question.id, draft)}
             headingRef={heading}
-            onAnswer={(given) =>
-              go("forward", (s) => S.answer(s, question.id, given, new Date().toISOString()))
-            }
+            onAnswer={(given) => {
+              drafts.current.delete(question.id);
+              go("forward", (s) => S.answer(s, question.id, given, new Date().toISOString()));
+            }}
           />
         ) : (
           <Done

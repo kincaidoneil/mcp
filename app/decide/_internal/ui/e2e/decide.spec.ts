@@ -84,13 +84,16 @@ test("the keyboard answers, and typing a digit does not", async ({ page }) => {
   await expect(heading(app)).toHaveText("Stratechery");
 });
 
-test("a half-written answer survives moving around", async ({ page }) => {
+test("an unfinished answer survives moving around", async ({ page }) => {
   const app = await open(page);
   await button(app, /Sunday night/).click();
+  await button(app, /Laptop/).click();
   await app.getByRole("textbox").fill("and a book");
   await button(app, "Back").click();
   await button(app, "Next").click();
   await expect(app.getByRole("textbox")).toHaveValue("and a book");
+  await expect(button(app, /Laptop/)).toHaveAttribute("aria-pressed", "true");
+  await expect(button(app, /Suit/)).toHaveAttribute("aria-pressed", "false");
 });
 
 test("reopening the chat comes back to the same place", async ({ page }) => {

@@ -6,14 +6,17 @@ import { Context } from "./Context";
 import { OptionButton } from "./OptionButton";
 import { WriteIn } from "./WriteIn";
 
+export type Draft = Pick<Answer, "choices" | "text">;
+
 interface QuestionCardProps {
   question: Question;
   position: string;
   given: Answer | undefined;
-  draft: string | undefined;
-  onDraft: (text: string) => void;
+  // What was left unfinished here, if anything. It wins over the answer.
+  draft: Draft | undefined;
+  onDraft: (draft: Draft) => void;
   headingRef: RefObject<HTMLHeadingElement | null>;
-  onAnswer: (given: Pick<Answer, "choices" | "text">) => void;
+  onAnswer: (given: Draft) => void;
 }
 
 export function QuestionCard({
@@ -26,14 +29,15 @@ export function QuestionCard({
   onAnswer,
 }: QuestionCardProps) {
   const { options, multiple, suggest } = question;
-  const [text, setText] = useState(draft ?? given?.text ?? "");
-  const [choices, setChoices] = useState(given?.choices ?? []);
+  const [{ choices, text }, setDraft] = useState<Draft>(
+    draft ?? { choices: given?.choices ?? [], text: given?.text ?? "" },
+  );
   const open = options.length === 0;
   const pictures = options.some((option) => option.image);
 
-  const write = (value: string) => {
-    setText(value);
-    onDraft(value);
+  const change = (next: Draft) => {
+    setDraft(next);
+    onDraft(next);
   };
 
   const choose = (label: string) => {
@@ -43,9 +47,8 @@ export function QuestionCard({
       onAnswer({ choices: [label], text });
       return;
     }
-    setChoices((now) =>
-      now.includes(label) ? now.filter((other) => other !== label) : [...now, label],
-    );
+    const others = choices.filter((other) => other !== label);
+    change({ choices: choices.includes(label) ? others : [...choices, label], text });
   };
 
   // Digits pick an option, unless the user is typing.
@@ -98,7 +101,7 @@ export function QuestionCard({
         )}
         <WriteIn
           value={text}
-          onChange={write}
+          onChange={(value) => change({ choices, text: value })}
           placeholder={placeholder}
           tall={open}
           onSubmit={() => onAnswer({ choices: ticked, text })}
