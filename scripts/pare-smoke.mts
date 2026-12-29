@@ -1,4 +1,4 @@
-// HTTP smoke test for the pare bridge. Talks Streamable HTTP to a running
+// HTTP smoke test for Pare on the root endpoint. Talks Streamable HTTP to a running
 // server the way a real MCP client does: lists the tool, reads the app
 // resource, starts and reopens a session, and checks that no bearer token is
 // needed. Stops at the first failure.
@@ -13,7 +13,7 @@ import { StreamableHTTPClientTransport } from "@modelcontextprotocol/sdk/client/
 import { z } from "zod";
 
 const base = (process.env["PARE_BASE_URL"] ?? "http://localhost:3000").replace(/\/$/, "");
-const pare = `${base}/pare`;
+const endpoint = `${base}/`;
 
 // ---- Reporting ---------------------------------------------------------------
 
@@ -92,19 +92,20 @@ async function main() {
   console.log(`pare smoke against ${base}`);
 
   const client = new Client({ name: "pare-smoke", version: "0.0.0" });
-  const transport = new StreamableHTTPClientTransport(new URL(pare));
+  const transport = new StreamableHTTPClientTransport(new URL(endpoint));
 
   try {
     await step("mcp initialize + tools/list", async () => {
       await client.connect(transport);
       const { tools } = await client.listTools();
+      const tool = tools.find(({ name }) => name === "pare-start");
       expect(
-        tools.length === 1 && tools[0]?.name === "pare-start",
-        `expected exactly pare-start, got ${tools.map((t) => t.name).join(", ") || "(none)"}`,
+        tool !== undefined,
+        `expected pare-start, got ${tools.map((t) => t.name).join(", ") || "(none)"}`,
       );
       const Ui = z.object({ ui: z.object({ resourceUri: z.string() }) });
       // oxlint-disable-next-line no-underscore-dangle
-      const meta = Ui.safeParse(tools[0]._meta);
+      const meta = Ui.safeParse(tool._meta);
       expect(
         meta.success && meta.data.ui.resourceUri === "ui://pare/app.html",
         "pare-start lacks _meta.ui.resourceUri",
@@ -114,13 +115,13 @@ async function main() {
       // leave the server at all, since nothing else would say if they stopped.
       const instructions = client.getInstructions() ?? "";
       expect(instructions.includes("pare hands the user"), "server sent no instructions");
-      const description = tools[0]?.description ?? "";
+      const description = tool.description ?? "";
       expect(
         description.includes("one card at a time") && description.length > 500,
         "pare-start description is missing or truncated",
       );
       return {
-        detail: `server "${serverName}", 1 tool, ${instructions.length} chars of instructions`,
+        detail: `server "${serverName}", ${tools.length} tools, ${instructions.length} chars of instructions`,
         value: undefined,
       };
     });
@@ -189,8 +190,8 @@ async function main() {
     await client.close().catch(() => undefined);
   }
 
-  await step("unauthenticated POST /pare", async () => {
-    const res = await fetch(pare, {
+  await step("unauthenticated POST /", async () => {
+    const res = await fetch(endpoint, {
       method: "POST",
       headers: {
         "content-type": "application/json",

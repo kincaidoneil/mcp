@@ -1,5 +1,4 @@
 import { readFile } from "node:fs/promises";
-import { createMcpHandler } from "mcp-handler";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { registerAppResource, RESOURCE_MIME_TYPE } from "@modelcontextprotocol/ext-apps/server";
 import { getConfig } from "./config";
@@ -69,19 +68,3 @@ export const PARE_INSTRUCTIONS =
   "Offer it, do not insist: a short list is often faster in the chat. And do not use it to " +
   "hand back decisions that are yours to make. It is for the ones that are genuinely theirs: " +
   "taste, priorities, risk, and the things only they know.";
-
-// The Streamable HTTP MCP handler at /pare. Public: pare holds no state and
-// needs no identity.
-export function createPareMcpHandler() {
-  return createMcpHandler(
-    (server) => {
-      registerPare(server);
-    },
-    { serverInfo: { name: "pare", version: "0.1.0" }, instructions: PARE_INSTRUCTIONS },
-    {
-      streamableHttpEndpoint: "/pare",
-      disableSse: true,
-      verboseLogs: false,
-    },
-  );
-}
