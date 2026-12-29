@@ -41,11 +41,15 @@ Keep the screen to the decision. Anything else has to earn its place, and goes i
 
 # Pare
 
-The section that is there now stays, with this added at the top:
-
 The same quick question over many things, one card at a time. `pare-start` opens a session with two actions, `keep` (right) and `dispose` (left), whose labels the agent sets, plus up to four extra ones. Tooltips name the key and never carry session text. A card shows at most four lines of body and never expands.
 
 After every decision the app quietly updates the model's context with the whole list so far, and caches the session in the browser. The summary screen sends the list to the chat. To continue in a later conversation, the agent calls `pare-start` again with the same items, the `session_id`, and the decisions from its context.
+
+`app/pare/` is a bridge like the others plus a UI. The contract between server and UI is `app/pare/_internal/schema.ts`; both sides parse with it, so change it there and nowhere else. The UI lives in `app/pare/_internal/ui/` (Vite, React, `motion`, plain CSS in `src/styles.css`) and builds to one HTML file that the server reads at `resources/read` time.
+
+Work on the UI in the harness, not in Claude: `pnpm ui:dev`, then open `localhost:5173/harness.html`. `?src=dev` hot-reloads the source; the default `src=dist` loads the built file through `srcdoc` the way a host does, and is what `pnpm test:e2e` uses (it builds first). The harness replays `pare-start` and shows what the model would see: the latest context update and any chat messages. "Reopen from context" clears the browser cache and re-sends the decisions from that update, which is what a model does in a new conversation. `?src=<path>` loads any built HTML under the UI folder (e.g. `src=variants/x` loads `variants/x.html`) for side-by-side comparison. `?send=fail` makes the host decline the final message, which is how the app is checked for what it claims after a hand-off that did not land. Keyboard events from the Claude Code browser tool land on the harness page, not the iframe; dispatch them with `javascript_tool` or use Playwright.
+
+`pnpm smoke:pare` exercises the real server over HTTP (the tool and the resource read); run it after touching tool wiring.
 
 # Servers that need a login
 
