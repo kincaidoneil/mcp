@@ -214,4 +214,11 @@ export const FIXTURES: Record<string, SessionConfigInput> = {
       { id: "q-3", title: "Third" },
     ],
   },
+  links: {
+    title: "Links",
+    items: [
+      { id: "l-1", title: "Script", url: "javascript:alert(1)" },
+      { id: "l-2", title: "Web", url: "https://example.com/" },
+    ],
+  },
 };

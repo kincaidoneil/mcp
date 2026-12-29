@@ -342,3 +342,11 @@ test("the note grows with its text, stops growing, and shrinks when the card goe
   await expect(note).toHaveValue("");
   expect(await height()).toBe(resting);
 });
+
+test("only web links become links", async ({ page }) => {
+  const app = await open(page, "links");
+  await expect(top(app)).toContainText("Script");
+  await expect(top(app).getByRole("link")).toHaveCount(0);
+  await page.keyboard.press("ArrowRight");
+  await expect(top(app).getByRole("link")).toHaveAttribute("href", "https://example.com/");
+});
