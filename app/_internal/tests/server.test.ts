@@ -23,26 +23,24 @@ describe("the root endpoint", () => {
   test("serves every app's tools, each opening its own app", async () => {
     const { tools } = await call("tools/list");
     expect(tools).toMatchObject([
-      { name: "decide-ask", _meta: { ui: { resourceUri: "ui://decide/app.html" } } },
-      { name: "decide-image" },
       { name: "pare-start", _meta: { ui: { resourceUri: "ui://pare/app.html" } } },
     ]);
   });
 
-  test("tells the model which app is for what", async () => {
+  test("tells the model when to use it", async () => {
     const { instructions } = await call("initialize", {
       protocolVersion: "2025-06-18",
       capabilities: {},
       clientInfo: { name: "test", version: "test" },
     });
-    expect(instructions).toContain("Use decide for different questions");
+    expect(instructions).toContain("Notice the shape, not the words");
   });
 
   test("runs a tool", async () => {
     const result = await call("tools/call", {
-      name: "decide-ask",
-      arguments: { title: "T", questions: [{ ask: "One?" }] },
+      name: "pare-start",
+      arguments: { title: "T", items: [{ id: "a", title: "One" }] },
     });
-    expect(result.structuredContent).toMatchObject({ title: "T", total: 1 });
+    expect(result.structuredContent).toMatchObject({ total: 1 });
   });
 });

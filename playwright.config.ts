@@ -10,11 +10,6 @@ const apps = [
     port: Number(process.env["PARE_UI_PORT"] ?? 5173),
     serve: "pnpm ui:build && pnpm ui:dev",
   },
-  {
-    name: "decide",
-    port: Number(process.env["DECIDE_UI_PORT"] ?? 5174),
-    serve: "pnpm decide:build && pnpm decide:dev",
-  },
 ];
 
 export default defineConfig({

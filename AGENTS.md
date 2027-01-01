@@ -1,10 +1,10 @@
 # mcp-servers
 
-MCP apps that put decisions on screen one at a time, inside the chat. One Next.js app on Vercel, and one connector for everything.
+Pare, an MCP app that puts decisions on screen one at a time, inside the chat. One Next.js app on Vercel, and one connector for everything.
 
 `README.md` is for people who might use the apps. Keep it to what they do and how to add them. Anything about working on the code goes here.
 
-- `app/_internal/server.ts` registers every app's tools on one MCP server, at `/`. Its instructions tell the model which app is for what: Pare for the same question over many things, Decide for different questions.
+- `app/_internal/server.ts` registers every app's tools on one MCP server, at `/`.
 - `app/<name>/_internal/` holds an app. `schema.ts` is the contract between its server and its UI.
 - Nothing is stored on the server, so there is no login.
 
@@ -14,10 +14,9 @@ MCP apps that put decisions on screen one at a time, inside the chat. One Next.j
 pnpm install
 pnpm dev          # the server, at localhost:3000
 pnpm ui:dev       # Pare in a stand-in chat, at localhost:5173/harness.html
-pnpm decide:dev   # Decide in a stand-in chat, at localhost:5174/harness.html
 pnpm test         # unit tests
-pnpm test:e2e     # browser tests for both apps, against the built files
-pnpm build        # both UIs, then Next.js
+pnpm test:e2e     # browser tests, against the built files
+pnpm build        # the UI, then Next.js
 ```
 
 Before pushing, run `pnpm typecheck`, `lint`, `format`, `test` and `test:e2e`. Pushing to `main` deploys to production. Check it afterwards with `PARE_BASE_URL=https://mcp.kincaidoneil.com pnpm smoke:pare`.
@@ -27,17 +26,6 @@ Before pushing, run `pnpm typecheck`, `lint`, `format`, `test` and `test:e2e`. P
 1. Put it in `app/<name>/_internal/`, export a function that registers its tools, and call that in `app/_internal/server.ts`. Add a line to the instructions there about when to use it.
 2. Build its UI to `app/<name>/_internal/ui/dist/index.html`. `next.config.ts` ships that with the root route.
 3. If it needs a login, give it its own route (`app/<name>/route.ts`) and its own line in `next.config.ts`, so that signing in is not asked of the other apps. Use `lib/oauth-as/`, below.
-
-# Decide
-
-Different questions, one at a time. `decide-ask` opens the app. After every answer the app quietly updates the model's context. The answers go to the chat as one message, two seconds after the last one so a slip can be undone. Don't send them one by one: each message starts a reply, and that scrolls the app away.
-
-Keep the screen to the decision. Anything else has to earn its place, and goes in the one quiet row under it.
-
-- The rules for moving between questions are pure functions in `ui/src/state.ts`. Test them there.
-- For a new kind of context, add a schema to `BlockSchema` in `schema.ts` and a case to `ui/src/components/Context.tsx`.
-- A chat's sandbox blocks images from the web, so the app gets them through `decide-image`, which is hidden from the model. That endpoint is public. Keep `images.ts` to https links on public addresses, and to pictures it has redrawn.
-- In the harness, `?fixture=` picks a session, and `?send=fail|slow` and `?image=fail` make the chat misbehave.
 
 # Pare
 
